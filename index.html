@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>하루섭취 · 나에게 맞는 식사 기록</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, "Malgun Gothic", sans-serif; background: #f6f7f3; color: #202b25; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(920px, calc(100% - 32px)); margin: 38px auto 70px; }
+    h1 { font-size: clamp(27px, 5vw, 39px); margin: 5px 0 8px; letter-spacing: -.05em; }
+    h2 { font-size: 21px; margin: 0 0 7px; letter-spacing: -.03em; }
+    h3 { font-size: 15px; margin: 0 0 9px; }
+    p { line-height: 1.6; }
+    .eyebrow { color: #31745d; font-size: 13px; font-weight: 800; letter-spacing: .07em; }
+    .intro { color: #607168; margin: 0 0 25px; }
+    .card { background: white; border: 1px solid #e0e8df; border-radius: 19px; padding: 23px; margin: 17px 0; box-shadow: 0 5px 18px #233f2710; }
+    .section-head { display: flex; justify-content: space-between; gap: 10px; align-items: start; margin-bottom: 18px; }
+    .muted { color: #68776d; font-size: 13px; margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    label { display: block; font-size: 13px; font-weight: 700; color: #405247; }
+    input, select { width: 100%; height: 43px; border: 1px solid #cbd8cc; border-radius: 10px; background: #fff; padding: 0 11px; font: inherit; color: #202b25; margin-top: 6px; }
+    input:focus, select:focus, button:focus-visible { outline: 3px solid #92cfb4; outline-offset: 1px; }
+    fieldset { border: 0; padding: 0; margin: 16px 0 0; }
+    legend { font-size: 13px; font-weight: 700; color: #405247; margin-bottom: 7px; }
+    .checks { display: flex; flex-wrap: wrap; gap: 9px; }
+    .checks label { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border: 1px solid #dce7dc; border-radius: 10px; font-weight: 500; }
+    .checks input { width: auto; height: auto; margin: 0; }
+    button { border: 0; border-radius: 10px; background: #23694f; color: #fff; font: inherit; font-weight: 700; padding: 11px 17px; cursor: pointer; }
+    button:hover { background: #18543d; }
+    .secondary { background: #eaf2eb; color: #245b44; }
+    .secondary:hover { background: #dcebdd; }
+    .small { padding: 7px 10px; font-size: 12px; }
+    .actions { margin-top: 17px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .message { min-height: 20px; margin: 10px 0 0; font-size: 13px; color: #22684e; }
+    .message.error { color: #ad3434; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .stat { background: #f0f6ef; border-radius: 13px; padding: 15px; }
+    .stat span { display: block; font-size: 12px; color: #5a6f5e; }
+    .stat strong { display: block; font-size: clamp(20px, 4vw, 29px); margin-top: 4px; letter-spacing: -.05em; }
+    .stat strong small { font-size: 12px; font-weight: 500; letter-spacing: 0; }
+    .note { background: #f7f9f4; border-left: 3px solid #7da78c; padding: 11px 13px; border-radius: 6px; color: #516257; font-size: 13px; margin: 16px 0 0; }
+    .health-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+    .health-card { padding: 16px; border: 1px solid #dce7dc; border-radius: 12px; background: #f7faf6; }
+    .health-card p { margin: 8px 0 0; }
+    .health-card strong { font-size: 23px; display: block; margin: 8px 0; }
+    #health-settings { margin-top: 16px; }
+    #health-settings .grid { margin-top: 12px; }
+    #condition-preview { margin-top: 10px; }
+    .warning { background: #fff5e6; border-left-color: #d59a3c; color: #704e20; }
+    .progress { height: 12px; background: #e8eee7; border-radius: 20px; overflow: hidden; margin: 12px 0 8px; }
+    .progress > div { height: 100%; background: #4aa77c; border-radius: inherit; transition: width .2s; }
+    .progress > div.over { background: #d77b5b; }
+    .list { list-style: none; padding: 0; margin: 12px 0 0; }
+    .list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #edf0eb; font-size: 14px; }
+    .list li:first-child { border-top: 0; }
+    .list span { min-width: 0; overflow-wrap: anywhere; }
+    .list small { color: #6c786f; display: block; margin-top: 2px; }
+    .list button { flex: 0 0 auto; }
+    .report { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 8px; align-items: end; height: 130px; margin-top: 16px; }
+    .day { text-align: center; font-size: 11px; color: #68766d; }
+    .bar-box { height: 92px; display: flex; align-items: end; justify-content: center; background: #f4f7f2; border-radius: 7px; overflow: hidden; margin-bottom: 5px; }
+    .bar { width: 100%; background: #84b99a; min-height: 0; }
+    .bar.over { background: #d9a06a; }
+    footer { color: #738177; font-size: 12px; line-height: 1.7; margin-top: 25px; }
+    footer a { color: #346e53; }
+    [hidden] { display: none !important; }
+    @media(max-width: 620px) { main { margin-top: 24px; } .card { padding: 18px; } .grid, .two { grid-template-columns: repeat(2,minmax(0,1fr)); } .stats { gap: 7px; } .stat { padding: 11px; } }
+    @media(max-width: 420px) { .grid, .two { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">하루섭취 · 간단한 시제품</div>
+  <h1>내 하루 섭취량, 한눈에</h1>
+  <p class="intro">프로필을 저장하고 식사와 추가 운동을 기록해 오늘의 섭취량을 확인하세요.</p>
+
+  <section class="card" aria-labelledby="profile-title">
+    <div class="section-head"><div><h2 id="profile-title">1. 내 프로필</h2><p class="muted">계산은 18세 이상 성인을 대상으로 합니다.</p></div></div>
+    <form id="profile-form">
+      <div class="grid">
+        <label>나이 (세)<input id="age" type="number" min="18" max="100" step="1" required></label>
+        <label>키 (cm)<input id="height" type="number" min="100" max="250" step="0.1" required></label>
+        <label>몸무게 (kg)<input id="weight" type="number" min="25" max="300" step="0.1" required></label>
+        <label>계산식 기준 성별<select id="sex" required><option value="">선택</option><option value="male">남성식</option><option value="female">여성식</option></select></label>
+        <label>평소 활동 수준<select id="activity" required><option value="1.2">적음 · 주로 앉아서 생활</option><option value="1.375">보통 · 가벼운 활동</option><option value="1.55">많음 · 활동적인 생활</option></select></label>
+        <label>임신·수유 여부<select id="pregnancy"><option value="no">해당 없음</option><option value="yes">임신 또는 수유 중</option></select></label>
+      </div>
+      <fieldset><legend>건강 상태 (중복 선택 가능)</legend><div class="checks">
+        <label><input type="checkbox" name="condition" value="diabetes"> 당뇨</label>
+        <label><input type="checkbox" name="condition" value="hypertension"> 고혈압</label>
+        <label><input type="checkbox" name="condition" value="kidney"> 신장질환</label>
+      </div></fieldset>
+      <p id="condition-preview" class="muted" role="status"></p>
+      <div id="health-settings" hidden>
+        <h3>나의 영양 관리 기준</h3>
+        <p class="muted">의료진·영양사와 정한 하루 기준이 있으면 입력하세요. 비워 두면 섭취량만 기록합니다. 질환명으로 목표를 자동 설정하지 않습니다.</p>
+        <fieldset id="kidney-options" hidden><legend>신장질환: 상담에서 관리하기로 한 항목만 선택하세요</legend>
+          <div class="checks" id="kidney-checks"></div>
+          <p class="muted">검사 결과·치료 상태에 따라 필요한 항목이 다릅니다. 모든 영양소를 제한할 필요는 없습니다.</p>
+        </fieldset>
+        <div class="grid" id="nutrient-targets"></div>
+      </div>
+      <div class="actions"><button type="submit">프로필 저장·계산</button></div>
+      <p id="profile-message" class="message" role="status"></p>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="today-title">
+    <div class="section-head"><div><h2 id="today-title">2. 오늘의 기준</h2><p class="muted" id="basis">프로필을 저장하면 계산 결과가 표시됩니다.</p></div></div>
+    <div id="results" hidden>
+      <div class="stats">
+        <div class="stat"><span>하루 에너지 추정</span><strong id="target">–</strong></div>
+        <div class="stat"><span>오늘 섭취</span><strong id="consumed">–</strong></div>
+        <div class="stat"><span>남은 양</span><strong id="remaining">–</strong></div>
+      </div>
+      <div class="progress" role="progressbar" aria-label="오늘 칼로리 섭취 비율" aria-valuemin="0" aria-valuemax="100"><div id="progress-fill"></div></div>
+      <p class="muted" id="progress-text"></p>
+      <p class="note" id="condition-note"></p>
+      <section id="health-summary" hidden aria-labelledby="health-title">
+        <h3 id="health-title" style="margin-top:20px">건강상태에 맞춘 오늘의 영양 기록</h3>
+        <p class="muted" id="health-context"></p>
+        <div id="nutrient-summary" class="health-grid" aria-live="polite"></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="meal-title">
+    <div class="section-head"><div><h2 id="meal-title">3. 식사 기록</h2><p class="muted">음식 포장지·메뉴의 열량을 직접 입력하세요.</p></div></div>
+    <form id="meal-form" class="grid">
+      <label>음식 이름<input id="meal-name" type="text" maxlength="60" placeholder="예: 점심 도시락" required></label>
+      <label>열량 (kcal)<input id="meal-calories" type="number" min="1" max="5000" step="1" required></label>
+      <label id="sodium-label">나트륨 (mg, 선택)<input id="meal-sodium" type="number" min="0" max="20000" step="1" placeholder="표시된 경우만"></label>
+      <div id="meal-nutrients" class="grid" style="grid-column:1 / -1" hidden></div>
+      <p class="muted" id="meal-health-hint" style="grid-column:1 / -1" hidden></p>
+      <div class="actions"><button type="submit">식사 추가</button></div>
+    </form>
+    <p id="meal-message" class="message" role="status"></p>
+    <ul id="meal-list" class="list"></ul>
+    <p id="sodium-note" class="note" hidden></p>
+  </section>
+
+  <section class="card" aria-labelledby="exercise-title">
+    <div class="section-head"><div><h2 id="exercise-title">4. 추가 운동</h2><p class="muted">평소 활동 수준에 포함되지 않은 운동만 기록하세요.</p></div></div>
+    <form id="exercise-form" class="grid">
+      <label>운동 종류<select id="exercise-type">
+        <optgroup label="걷기·야외 활동">
+          <option value="walk_easy">보통 걷기</option>
+          <option value="walk">빠르게 걷기</option>
+          <option value="stairs">계단 오르기</option>
+          <option value="hike">등산</option>
+        </optgroup>
+        <optgroup label="유산소 운동">
+          <option value="bike_easy">가볍게 자전거 타기</option>
+          <option value="bike">자전거 타기</option>
+          <option value="jog">조깅</option>
+          <option value="run">달리기 (시속 약 8km)</option>
+          <option value="swim">수영 (천천히)</option>
+          <option value="rope">줄넘기</option>
+        </optgroup>
+        <optgroup label="근력·스포츠">
+          <option value="weights">근력운동</option>
+          <option value="bodyweight">맨몸운동</option>
+          <option value="yoga">요가</option>
+          <option value="soccer">축구 (친목 경기)</option>
+          <option value="tennis">테니스</option>
+        </optgroup>
+      </select></label>
+      <label>시간 (분)<input id="exercise-minutes" type="number" min="1" max="360" step="1" required></label>
+      <div class="actions"><button type="submit">운동 추가</button></div>
+    </form>
+    <p id="exercise-message" class="message" role="status"></p>
+    <ul id="exercise-list" class="list"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="report-title">
+    <div class="section-head"><div><h2 id="report-title">최근 7일 기록</h2><p class="muted">기록이 있는 날의 섭취 열량을 보여줍니다.</p></div></div>
+    <p id="report-summary" class="muted"></p>
+    <div id="report" class="report" aria-label="최근 7일 식사 열량 막대그래프"></div>
+  </section>
+
+  <footer>이 앱의 수치는 교육용 추정치이며 진단이나 개인별 처방이 아닙니다. 질환이 있거나 임신·수유 중이라면 의료진 또는 영양사와 섭취 목표를 정하세요. 기록은 이 브라우저에만 저장됩니다.<br>
+    계산 참고: <a href="https://www.ncbi.nlm.nih.gov/books/NBK278991/table/diet-treatment-obes.table12est/" target="_blank" rel="noopener noreferrer">Mifflin–St Jeor 추정식</a> · <a href="https://pacompendium.com/adult-compendium/" target="_blank" rel="noopener noreferrer">2024 성인 운동 강도 자료</a> · <a href="https://www.niddk.nih.gov/bwp" target="_blank" rel="noopener noreferrer">NIDDK 성인 사용 안내</a> · <a href="https://www.cdc.gov/diabetes/healthy-eating/carb-counting-manage-blood-sugar.html" target="_blank" rel="noopener noreferrer">CDC 탄수화물 기록 안내</a> · <a href="https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/healthy-eating-adults-chronic-kidney-disease" target="_blank" rel="noopener noreferrer">NIDDK 신장질환 영양 안내</a> · <a href="https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/sodium/how-much-sodium-should-i-eat-per-day" target="_blank" rel="noopener noreferrer">AHA 나트륨 기준</a>
+  </footer>
+</main>
+<script>
+(() => {
+  const KEY = 'haru-intake-v1';
+  const $ = id => document.getElementById(id);
+  const initial = { profile: null, meals: [], exercises: [] };
+  let data;
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    data = saved && typeof saved === 'object' ? { ...initial, ...saved } : initial;
+    if (!Array.isArray(data.meals)) data.meals = [];
+    if (!Array.isArray(data.exercises)) data.exercises = [];
+  } catch { data = initial; }
+
+  const names = { diabetes: '당뇨', hypertension: '고혈압', kidney: '신장질환' };
+  const nutrients = {
+    carbs: { label: '탄수화물', unit: 'g', max: 2000, reference: true },
+    sodium: { label: '나트륨', unit: 'mg', max: 20000 },
+    protein: { label: '단백질', unit: 'g', max: 1000, reference: true },
+    potassium: { label: '칼륨', unit: 'mg', max: 30000 },
+    phosphorus: { label: '인', unit: 'mg', max: 10000 }
+  };
+  const kidneyNutrients = ['sodium', 'protein', 'potassium', 'phosphorus'];
+  const selectedConditions = () => [...document.querySelectorAll('input[name="condition"]:checked')].map(input => input.value);
+  const selectedKidney = () => [...document.querySelectorAll('input[name="kidney-nutrient"]:checked')].map(input => input.value);
+  function activeNutrients(profile) {
+    const conditions = profile?.conditions || [];
+    return Object.keys(nutrients).filter(key =>
+      (key === 'carbs' && conditions.includes('diabetes')) ||
+      (key === 'sodium' && conditions.includes('hypertension')) ||
+      (conditions.includes('kidney') && kidneyNutrients.includes(key) && (profile.kidneyNutrients || []).includes(key)));
+  }
+  for (const key of kidneyNutrients) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'checkbox'; input.name = 'kidney-nutrient'; input.value = key;
+    label.append(input, document.createTextNode(' ' + nutrients[key].label));
+    $('kidney-checks').append(label);
+  }
+  for (const [key, nutrient] of Object.entries(nutrients)) {
+    const label = document.createElement('label'); label.id = 'target-label-' + key;
+    label.textContent = `${nutrient.label} 하루 ${nutrient.reference ? '참고 목표' : '상한'} (${nutrient.unit}, 선택)`;
+    const input = document.createElement('input');
+    input.id = 'goal-' + key; input.type = 'number'; input.min = '0.1'; input.max = nutrient.max; input.step = '0.1'; input.placeholder = '상담에서 정한 값';
+    label.append(input); $('nutrient-targets').append(label);
+    if (key === 'sodium') continue;
+    const mealLabel = document.createElement('label'); mealLabel.id = 'meal-label-' + key;
+    mealLabel.textContent = `${nutrient.label} (${nutrient.unit}, 선택)`;
+    const mealInput = document.createElement('input');
+    mealInput.id = 'meal-' + key; mealInput.type = 'number'; mealInput.min = '0'; mealInput.max = nutrient.max; mealInput.step = '0.1'; mealInput.placeholder = '모르면 비워 두세요';
+    mealLabel.append(mealInput); $('meal-nutrients').append(mealLabel);
+  }
+  function updateHealthSettings() {
+    const conditions = selectedConditions();
+    const active = activeNutrients({ conditions, kidneyNutrients: selectedKidney() });
+    $('health-settings').hidden = !conditions.length;
+    $('kidney-options').hidden = !conditions.includes('kidney');
+    $('condition-preview').textContent = conditions.length
+      ? `저장 시 반영: ${active.length ? active.map(key => nutrients[key].label).join('·') + ' 입력과 하루 합계·개인 기준 비교' : '신장질환 관리 항목을 선택하면 입력과 하루 합계 표시'}.`
+      : '건강상태를 선택하면 관련 영양소 기록과 개인 기준 비교를 사용할 수 있습니다.';
+    for (const key of Object.keys(nutrients)) {
+      $('target-label-' + key).hidden = !active.includes(key);
+      $('goal-' + key).disabled = !active.includes(key);
+    }
+  }
+  function renderHealth(profile, meals) {
+    const active = activeNutrients(profile);
+    const conditions = profile?.conditions || [];
+    $('health-summary').hidden = !conditions.length;
+    $('health-context').textContent = `${conditions.map(c => names[c]).join('·')} 선택 반영 · ${active.length ? '아래 수치는 입력한 식사의 영양소 합계입니다.' : '프로필에서 상담한 관리 항목을 선택해 주세요.'}`;
+    $('nutrient-summary').replaceChildren();
+    $('meal-nutrients').hidden = !active.some(key => key !== 'sodium');
+    $('meal-health-hint').hidden = !active.length;
+    $('meal-health-hint').textContent = `현재 관리 항목: ${active.map(key => nutrients[key].label).join('·')}. 실제 먹은 양의 영양성분을 입력하세요. 미입력은 0으로 계산하지 않습니다.`;
+    for (const key of Object.keys(nutrients)) {
+      if (key !== 'sodium') {
+        $('meal-label-' + key).hidden = !active.includes(key);
+        $('meal-' + key).disabled = !active.includes(key);
+      }
+    }
+    $('meal-sodium').placeholder = active.includes('sodium') ? '관리 중 · 모르면 비워 두세요' : '표시된 경우만';
+    for (const key of active) {
+      const nutrient = nutrients[key];
+      const entries = meals.filter(item => typeof item[key] === 'number' && Number.isFinite(item[key]) && item[key] >= 0);
+      const total = entries.reduce((sum, item) => sum + item[key], 0);
+      const goal = profile.goals?.[key];
+      const hasGoal = validNumber(goal, 0.1, nutrient.max);
+      const card = document.createElement('div'); card.className = 'health-card';
+      const heading = document.createElement('h3'); heading.textContent = nutrient.label;
+      const value = document.createElement('strong'); value.textContent = entries.length ? `${Number(total.toFixed(1)).toLocaleString('ko-KR')} ${nutrient.unit}` : '미입력';
+      const coverage = document.createElement('p'); coverage.className = 'muted';
+      coverage.textContent = !meals.length ? '아직 오늘의 식사 기록이 없습니다.'
+        : `오늘 식사 ${meals.length}건 중 ${entries.length}건 입력${entries.length < meals.length ? ' · 일부 미입력, 실제 합계는 더 높을 수 있습니다.' : ' · 기록한 식사 기준'} `;
+      const comparison = document.createElement('p'); comparison.className = 'muted';
+      const goalText = nutrient.reference ? '참고 목표' : '개인 상한';
+      comparison.textContent = !hasGoal ? '개인 기준 미설정 · 섭취량만 표시합니다.'
+        : `${goalText} ${goal} ${nutrient.unit}${entries.length ? ` · 입력 합계는 기준의 ${Math.round(total / goal * 100)}%` : ' · 기록 후 비교합니다.'}`;
+      if (hasGoal && entries.length && total > goal && !nutrient.reference) {
+        card.classList.add('warning'); comparison.textContent += ' · 입력한 상한을 초과했습니다.';
+      }
+      card.append(heading, value, comparison, coverage); $('nutrient-summary').append(card);
+    }
+  }
+  document.querySelectorAll('input[name="condition"], input[name="kidney-nutrient"]').forEach(input => input.addEventListener('change', updateHealthSettings));
+
+  const exerciseNames = {
+    walk_easy: '보통 걷기', walk: '빠르게 걷기', stairs: '계단 오르기', hike: '등산',
+    bike_easy: '가볍게 자전거 타기', bike: '자전거 타기', jog: '조깅', run: '달리기 (시속 약 8km)',
+    swim: '수영 (천천히)', rope: '줄넘기', weights: '근력운동', bodyweight: '맨몸운동',
+    yoga: '요가', soccer: '축구 (친목 경기)', tennis: '테니스'
+  };
+  // 2024 Adult Compendium of Physical Activities의 대표적인 MET 값.
+  const mets = {
+    walk_easy: 3.8, walk: 4.8, stairs: 6.8, hike: 5.3,
+    bike_easy: 4.3, bike: 7, jog: 7.5, run: 8.5,
+    swim: 5.8, rope: 11, weights: 3.5, bodyweight: 3,
+    yoga: 2.3, soccer: 7, tennis: 6.8
+  };
+  const fmt = n => Math.round(n).toLocaleString('ko-KR');
+  const newId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
+  const dateKey = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  const today = () => dateKey(new Date());
+  const save = () => localStorage.setItem(KEY, JSON.stringify(data));
+  const showMessage = (id, message, error = false) => {
+    $(id).textContent = message;
+    $(id).classList.toggle('error', error);
+  };
+  const validNumber = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
+
+  function baseTarget(profile) {
+    const bmr = 10 * profile.weight + 6.25 * profile.height - 5 * profile.age + (profile.sex === 'male' ? 5 : -161);
+    return Math.round(bmr * profile.activity);
+  }
+  function exerciseCalories(item, weight) {
+    // MET에서 휴식 대사량 1 MET를 빼서 추가 운동분만 대략 계산합니다.
+    return Math.round((mets[item.type] - 1) * 3.5 * weight / 200 * item.minutes);
+  }
+  function todayItems(kind) { return data[kind].filter(item => item.date === today()); }
+  function addRow(list, label, detail, onDelete) {
+    const li = document.createElement('li');
+    const span = document.createElement('span');
+    span.textContent = label;
+    const small = document.createElement('small');
+    small.textContent = detail;
+    span.append(small);
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'secondary small'; button.textContent = '삭제';
+    button.setAttribute('aria-label', `${label} 기록 삭제`);
+    button.addEventListener('click', onDelete);
+    li.append(span, button); list.append(li);
+  }
+
+  function render() {
+    const profile = data.profile;
+    if (profile) {
+      $('age').value = profile.age; $('height').value = profile.height; $('weight').value = profile.weight;
+      $('sex').value = profile.sex; $('activity').value = profile.activity;
+      $('pregnancy').value = profile.pregnancy ? 'yes' : 'no';
+      document.querySelectorAll('input[name="condition"]').forEach(input => input.checked = profile.conditions.includes(input.value));
+      document.querySelectorAll('input[name="kidney-nutrient"]').forEach(input => input.checked = (profile.kidneyNutrients || []).includes(input.value));
+      for (const key of Object.keys(nutrients)) $('goal-' + key).value = profile.goals?.[key] ?? '';
+    }
+    updateHealthSettings();
+    const meals = todayItems('meals');
+    renderHealth(profile, meals);
+    const exercises = todayItems('exercises');
+    const eaten = meals.reduce((sum, item) => sum + item.calories, 0);
+    const extra = profile ? exercises.reduce((sum, item) => sum + exerciseCalories(item, profile.weight), 0) : 0;
+    const unsupported = profile?.pregnancy;
+    const target = profile && !unsupported ? baseTarget(profile) + extra : null;
+    $('results').hidden = !profile;
+    $('basis').textContent = !profile ? '프로필을 저장하면 계산 결과가 표시됩니다.' : unsupported
+      ? '임신·수유 중에는 이 계산식을 적용하지 않습니다.'
+      : `기초대사량 추정 × 활동계수 ${profile.activity}${extra ? ` + 추가 운동 약 ${fmt(extra)} kcal` : ''}`;
+    if (profile) {
+      $('target').innerHTML = target === null ? '–' : `${fmt(target)} <small>kcal</small>`;
+      $('consumed').innerHTML = `${fmt(eaten)} <small>kcal</small>`;
+      $('remaining').innerHTML = target === null ? '–' : `${fmt(target - eaten)} <small>kcal</small>`;
+      const percent = target ? Math.round(eaten / target * 100) : 0;
+      $('progress-fill').style.width = `${Math.min(percent, 100)}%`;
+      $('progress-fill').classList.toggle('over', percent > 100);
+      $('progress-text').textContent = target === null ? '식사는 기록할 수 있지만 권장량과 비교하지 않습니다.' : `추정 기준의 ${percent}% 섭취${percent > 100 ? ' · 기준을 넘었습니다' : ''}`;
+      const conditions = profile.conditions;
+      let note = '열량은 유지 목적의 대략적인 추정치입니다. 실제 필요량은 개인마다 다릅니다.';
+      if (conditions.length) note += ' 선택한 건강상태를 아래 영양소 기록에 반영했습니다. 개인 영양 기준은 추가 운동과 관계없이 유지됩니다.';
+      if (profile.pregnancy) note = '임신·수유 중에는 일반 성인용 열량 계산을 적용하지 않습니다. 의료진과 상담하세요.';
+      $('condition-note').textContent = note;
+      $('condition-note').classList.toggle('warning', !!conditions.length || profile.pregnancy);
+    }
+    $('meal-list').replaceChildren();
+    if (!meals.length) $('meal-list').append(Object.assign(document.createElement('li'), { textContent: '아직 오늘의 식사 기록이 없습니다.' }));
+    meals.forEach(item => addRow($('meal-list'), item.name, [`${fmt(item.calories)} kcal`, ...Object.entries(nutrients).filter(([key]) => typeof item[key] === 'number' && Number.isFinite(item[key])).map(([key, nutrient]) => `${nutrient.label} ${Number(item[key].toFixed(1)).toLocaleString('ko-KR')} ${nutrient.unit}`)].join(' · '), () => {
+      data.meals = data.meals.filter(entry => entry.id !== item.id); save(); render();
+    }));
+    const sodiumEntries = meals.filter(item => typeof item.sodium === 'number' && Number.isFinite(item.sodium));
+    const sodium = sodiumEntries.reduce((sum, item) => sum + item.sodium, 0);
+    const managingSodium = activeNutrients(profile).includes('sodium');
+    $('sodium-note').hidden = !sodiumEntries.length || managingSodium;
+    $('sodium-note').textContent = `입력된 나트륨 합계 ${fmt(sodium)} mg · 기록한 식사 ${meals.length}건 중 ${sodiumEntries.length}건 입력. ${sodiumEntries.length < meals.length ? '미입력 식사가 있어 실제 합계는 더 높을 수 있습니다.' : ''}`;
+    $('sodium-note').classList.remove('warning');
+    $('exercise-list').replaceChildren();
+    if (!exercises.length) $('exercise-list').append(Object.assign(document.createElement('li'), { textContent: '아직 오늘의 추가 운동 기록이 없습니다.' }));
+    exercises.forEach(item => addRow($('exercise-list'), `${exerciseNames[item.type]} ${item.minutes}분`, profile ? `추가 소모 추정 ${fmt(exerciseCalories(item, profile.weight))} kcal` : '프로필 저장 후 열량 계산', () => {
+      data.exercises = data.exercises.filter(entry => entry.id !== item.id); save(); render();
+    }));
+    renderReport(target);
+  }
+
+  function renderReport(target) {
+    const report = $('report'); report.replaceChildren();
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(); date.setHours(12, 0, 0, 0); date.setDate(date.getDate() - i);
+      const key = dateKey(date);
+      const dayMeals = data.meals.filter(item => item.date === key);
+      days.push({ date, value: dayMeals.reduce((sum, item) => sum + item.calories, 0), recorded: dayMeals.length > 0 });
+    }
+    const max = Math.max(target || 0, ...days.map(day => day.value), 1);
+    days.forEach(day => {
+      const column = document.createElement('div'); column.className = 'day';
+      const box = document.createElement('div'); box.className = 'bar-box';
+      const bar = document.createElement('div'); bar.className = 'bar';
+      if (target && day.value > target) bar.classList.add('over');
+      bar.style.height = `${day.value / max * 100}%`;
+      box.append(bar);
+      column.append(box, document.createTextNode(`${day.date.getMonth()+1}/${day.date.getDate()}`));
+      column.title = `${dateKey(day.date)}: ${day.recorded ? fmt(day.value) + ' kcal' : '기록 없음'}`;
+      report.append(column);
+    });
+    const recorded = days.filter(day => day.recorded);
+    $('report-summary').textContent = recorded.length ? `기록한 날 ${recorded.length}일 · 기록일 평균 ${fmt(recorded.reduce((sum, day) => sum + day.value, 0) / recorded.length)} kcal (미기록 식사는 포함되지 않음)` : '아직 식사 기록이 없습니다.';
+  }
+
+  $('profile-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const age = Number($('age').value), height = Number($('height').value), weight = Number($('weight').value);
+    const activity = Number($('activity').value);
+    if (!Number.isInteger(age) || !validNumber(age,18,100) || !validNumber(height,100,250) || !validNumber(weight,25,300) || ![1.2,1.375,1.55].includes(activity) || !['male','female'].includes($('sex').value)) {
+      showMessage('profile-message', '나이·키·몸무게와 선택 항목을 다시 확인해 주세요.', true); return;
+    }
+    const conditions = selectedConditions(), kidneySelection = selectedKidney();
+    const active = activeNutrients({ conditions, kidneyNutrients: kidneySelection });
+    const goals = {};
+    for (const key of active) {
+      const raw = $('goal-' + key).value;
+      const value = raw === '' ? null : Number(raw);
+      if (value !== null && !validNumber(value, 0.1, nutrients[key].max)) {
+        showMessage('profile-message', `${nutrients[key].label} 개인 기준을 확인해 주세요.`, true); return;
+      }
+      goals[key] = value;
+    }
+    data.profile = { age, height, weight, sex: $('sex').value, activity, pregnancy: $('pregnancy').value === 'yes', conditions, kidneyNutrients: kidneySelection, goals };
+    save(); render(); showMessage('profile-message', '프로필을 저장했습니다.');
+  });
+  $('meal-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const name = $('meal-name').value.trim(), calories = Number($('meal-calories').value);
+    const sodium = $('meal-sodium').value === '' ? null : Number($('meal-sodium').value);
+    if (!name || !validNumber(calories,1,5000) || (sodium !== null && !validNumber(sodium,0,20000))) {
+      showMessage('meal-message', '음식 이름과 열량·나트륨 값을 다시 확인해 주세요.', true); return;
+    }
+    const nutrition = { sodium };
+    for (const key of Object.keys(nutrients)) {
+      if (key === 'sodium') continue;
+      const raw = $('meal-' + key).disabled ? '' : $('meal-' + key).value;
+      nutrition[key] = raw === '' ? null : Number(raw);
+      if (nutrition[key] !== null && !validNumber(nutrition[key], 0, nutrients[key].max)) {
+        showMessage('meal-message', `${nutrients[key].label} 값을 확인해 주세요.`, true); return;
+      }
+    }
+    data.meals.push({ id: newId(), date: today(), name, calories, ...nutrition });
+    save(); $('meal-form').reset(); render(); showMessage('meal-message', '식사를 기록했습니다.');
+  });
+  $('exercise-form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!data.profile) { showMessage('exercise-message', '운동 열량 계산을 위해 프로필을 먼저 저장해 주세요.', true); return; }
+    const type = $('exercise-type').value, minutes = Number($('exercise-minutes').value);
+    if (!Object.hasOwn(mets, type) || !Number.isInteger(minutes) || !validNumber(minutes,1,360)) {
+      showMessage('exercise-message', '운동 종류와 시간을 다시 확인해 주세요.', true); return;
+    }
+    data.exercises.push({ id: newId(), date: today(), type, minutes });
+    save(); $('exercise-form').reset(); render(); showMessage('exercise-message', '운동을 기록했습니다.');
+  });
+  render();
+})();
+</script>
+</body>
+</html>
